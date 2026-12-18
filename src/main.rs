@@ -935,6 +935,8 @@ async fn main() -> std::io::Result<()> {
     let bind_address = format!("{}:{}", *HOST, *PORT);
     log::info!("Starting server at http://{}", bind_address);
 
+    // Vite serves the UI during development, before a static build exists.
+    let serve_ui = std::path::Path::new("./static").is_dir();
     HttpServer::new(move || {
         // Configure CORS with strict policy
         let cors = if let Some(url) = HAKO_BASE_URL.as_ref() {
@@ -977,7 +979,7 @@ async fn main() -> std::io::Result<()> {
                 "base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
             ));
 
-        App::new()
+        let app = App::new()
             .wrap(Compress::default()) // Enable gzip compression
             .wrap(security_headers)
             .wrap(cors)
@@ -986,15 +988,20 @@ async fn main() -> std::io::Result<()> {
             .route("/config", web::get().to(get_config))
             .route("/upload", web::post().to(upload_file))
             .route("/file/{token}", web::get().to(get_file))
-            .route("/img/{filename}", web::get().to(serve_image))
-            .service(
-                fs::Files::new("/", "./static")
-                    .index_file("index.html")
-                    .use_last_modified(true)
-                    .default_handler(web::to(|| async {
-                        actix_files::NamedFile::open("./static/index.html")
-                    })),
-            )
+            .route("/img/{filename}", web::get().to(serve_image));
+
+        if !serve_ui {
+            return app;
+        }
+
+        app.service(
+            fs::Files::new("/", "./static")
+                .index_file("index.html")
+                .use_last_modified(true)
+                .default_handler(web::to(|| async {
+                    actix_files::NamedFile::open("./static/index.html")
+                })),
+        )
     })
     .workers(*ACTIX_WORKERS)
     .bind(&bind_address)?
