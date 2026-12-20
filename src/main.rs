@@ -25,6 +25,8 @@ use uuid::Uuid;
 
 mod entities;
 mod migration;
+#[cfg(test)]
+mod tests;
 
 use entities::{file_access_logs, files, users};
 use migration::Migrator;
@@ -802,6 +804,14 @@ async fn cleanup_expired_files(
     }
 }
 
+// API routes, shared by the server and the tests so both exercise the same table.
+fn api_routes(cfg: &mut web::ServiceConfig) {
+    cfg.route("/config", web::get().to(get_config))
+        .route("/upload", web::post().to(upload_file))
+        .route("/file/{token}", web::get().to(get_file))
+        .route("/img/{filename}", web::get().to(serve_image));
+}
+
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     env_logger::init_from_env(env_logger::Env::new().default_filter_or("info"));
@@ -985,10 +995,7 @@ async fn main() -> std::io::Result<()> {
             .wrap(cors)
             .app_data(app_state.clone())
             .app_data(web::PayloadConfig::new(100 * 1024 * 1024)) // 100MB max
-            .route("/config", web::get().to(get_config))
-            .route("/upload", web::post().to(upload_file))
-            .route("/file/{token}", web::get().to(get_file))
-            .route("/img/{filename}", web::get().to(serve_image));
+            .configure(api_routes);
 
         if !serve_ui {
             return app;
