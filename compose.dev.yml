@@ -51,6 +51,8 @@ services:
         DEV_GID: ${DEV_GID:-1000}
     working_dir: /app/ui
     ports:
+      # UI_PORT only moves the host side. It is deliberately not passed into the
+      # container, so Vite there stays on its default 5173.
       - "${UI_PORT:-5173}:5173"
     volumes:
       - ./ui:/app/ui

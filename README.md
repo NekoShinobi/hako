@@ -40,7 +40,9 @@ export ENCRYPTION_KEY=$(openssl rand -base64 24)
 docker compose up -d
 ```
 
-Hako is live at **http://localhost:9090**.
+Hako is live at **http://localhost:9090**. To publish it on another host port, set `PORT` in
+the shell or in `.env`, for example `PORT=9191 docker compose up -d`. The container itself
+always listens on 9090.
 
 Skip the key and it still starts, on a placeholder key published in this repository —
 the server warns on every start and the UI carries a banner until you set a real one.
@@ -88,7 +90,7 @@ All settings are environment variables (see [`compose.yml`](compose.yml)).
 | `DATABASE_URL` | `sqlite:/data/hako.db` | SQLite path; parent dirs auto-created |
 | `UPLOAD_DIR` | `/uploads` | Encrypted blob storage |
 | `IMAGE_DIR` | `/app/static/images` | Source for `/img/{name}` |
-| `HOST` / `PORT` | `0.0.0.0` / `9090` | Bind address |
+| `HOST` / `PORT` | `0.0.0.0` / `9090` | Bind address. With [`compose.yml`](compose.yml), `PORT` sets the published host port instead |
 | `HAKO_BASE_URL` | *unset* | Public origin. **Set in production** — otherwise CORS falls back to localhost dev origins |
 | `MAX_FILE_SIZE_MB` | `100` | Per-file upload cap |
 | `FILE_EXPIRY_MINUTES` | `180` | Lifetime before deletion |
@@ -128,6 +130,20 @@ INLINE_ALLOW_TYPES= INLINE_DENY_TYPES=text/* # download everything
 > the response keeps it off this origin. Serve downloads from a separate domain
 > if you depend on this. The effective policy is logged at startup, with a
 > warning when it includes any of these types.
+
+## 🛠️ Development
+
+`just dev` runs the backend and the Vite dev server on the host; `just up-dev` runs the same
+pair in containers. Open the Vite address, **http://localhost:5173** by default.
+
+| Variable | Default | Description |
+|---|---|---|
+| `UI_PORT` | `5173` | Port for the Vite dev server |
+| `PORT` | `9090` | Port for the backend. Vite proxies API calls to it |
+
+Set either one in the shell or in `.env`, for example `UI_PORT=5174 just dev`. If the UI port
+is already in use on any local address, startup fails with an error instead of moving to
+another port.
 
 ## 🔌 API
 
