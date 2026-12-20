@@ -4,7 +4,19 @@ version = "0.2.0"
 edition = "2024"
 
 [dependencies]
-actix-web = "4.14.0"
+# Default features minus `cookies` and `http2`, which pull in cookie 0.16 and
+# h2 0.3. Both have advisories (RUSTSEC-2026-0594 and RUSTSEC-2026-0258) that
+# actix-web 4 has no fixed versions for. Hako sets no cookies and serves
+# HTTP/1.1; a reverse proxy must not be set to talk cleartext HTTP/2 (h2c) to it.
+actix-web = { version = "4.14.0", default-features = false, features = [
+    "macros",
+    "compress-brotli",
+    "compress-gzip",
+    "compress-zstd",
+    "unicode",
+    "compat",
+    "ws",
+] }
 actix-multipart = "0.8.0"
 actix-files = "0.7.8"
 actix-cors = "0.7.1"
