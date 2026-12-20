@@ -62,7 +62,7 @@ dev:
 dev-api:
     bacon --headless run
 
-# Run the Vite dev server (proxies /config, /upload, /file, /img to the API).
+# Run the Vite dev server on UI_PORT, proxying API routes to the backend.
 [group('dev')]
 dev-ui: node-modules
     cd ui && bun run dev
