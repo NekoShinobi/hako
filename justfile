@@ -167,19 +167,19 @@ deps-update:
     days="{{ DEPS_MIN_AGE_DAYS }}"
     seconds="$(( days * 24 * 60 * 60 ))"
 
-    # -Zmin-publish-age is nightly-only, but this crate builds on stable — so
-    # nightly is requested for this one command rather than pinned project-wide
-    # in a rust-toolchain.toml, which would drag CI and Docker onto nightly too.
-    if ! cargo +nightly -Z help 2>&1 | grep -q 'min-publish-age'; then
-      echo "error: nightly cargo has no -Zmin-publish-age, so the ${days}-day cooldown cannot be enforced." >&2
-      echo "Install it with: rustup toolchain install nightly" >&2
+    # Older cargo silently ignores the min-publish-age setting, which would skip
+    # the cooldown without saying so. 1.100 is known to honour it on stable.
+    minor="$(cargo --version | cut -d. -f2)"
+    if [ "$minor" -lt 100 ]; then
+      echo "error: cargo 1.100+ is needed to enforce the ${days}-day cooldown." >&2
+      echo "Update it with: rustup update stable" >&2
       exit 1
     fi
 
     # Deliberately NOT `bun update --latest`: that ignores the semver ranges in
     # package.json and walks every dependency to its newest major. Use
     # `deps-update-major` when major bumps are the actual intent.
-    cargo +nightly update -Z min-publish-age --config "registry.global-min-publish-age = \"${days} days\""
+    cargo update --config "registry.global-min-publish-age = \"${days} days\""
     cd ui && bun update --minimum-release-age "$seconds"
 
 # Bump frontend dependencies across major versions (review, then run `just ci`).
@@ -196,9 +196,7 @@ deps-update-major:
 deps-audit:
     #!/usr/bin/env bash
     set -euo pipefail
-    # RUSTSEC-2026-0235 (rkyv): the vulnerable feature is not enabled — see the
-    # comment in .github/workflows/build.yml. Keep both in step.
-    cargo audit --ignore RUSTSEC-2026-0235
+    cargo audit
     cd ui && bun audit
 
 # Validate the Renovate policy that opens the automated update PRs.

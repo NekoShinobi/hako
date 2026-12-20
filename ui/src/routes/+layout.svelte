@@ -5,8 +5,8 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import favicon from '#lib/assets/favicon.svg';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 
 	const { children } = $props();
 
@@ -117,8 +117,10 @@
 			<a
 				href="https://github.com/NekoShinobi/hako"
 				class="hover:opacity-70"
-				rel="noopener noreferrer">GitHub</a
+				rel="noopener noreferrer"
 			>
+				GitHub
+			</a>
 		</div>
 	</footer>
 </div>

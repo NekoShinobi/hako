@@ -35,17 +35,8 @@ jobs:
 
       # Exits non-zero on a known vulnerability. Unmaintained and yanked crates
       # are reported as warnings without failing the run.
-      #
-      # RUSTSEC-2026-0235 (rkyv < 0.8.17, out-of-bounds read on malformed
-      # archives) is ignored deliberately. rkyv reaches the lockfile only as an
-      # *optional* dependency of rust_decimal, which arrives via sea-orm; the
-      # feature is not enabled, `cargo tree -i rkyv` is empty, and the vulnerable
-      # code is never compiled into the binary. It also cannot be fixed here:
-      # rust_decimal 1.42 pins rkyv "^0.7.46", so the upgrade has to come from
-      # upstream. cargo-audit still prints the ignored advisory, so this stays
-      # visible — re-check it whenever sea-orm or rust_decimal moves.
       - name: Audit Rust dependencies
-        run: cargo audit --ignore RUSTSEC-2026-0235
+        run: cargo audit
 
   build:
     runs-on: ubuntu-latest

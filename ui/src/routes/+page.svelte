@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import UploadModal from '$lib/components/UploadModal.svelte';
+	import UploadModal from '#lib/components/UploadModal.svelte';
 
 	type Status = 'idle' | 'uploading' | 'success' | 'error';
 
